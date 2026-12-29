@@ -99,6 +99,15 @@ Format du fichier de prompts : un prompt par ligne. Les lignes vides et celles c
 
 Code de sortie : `0` en cas de succès, `1` en cas d'erreur de configuration, de génération ou de ffmpeg.
 
+## Wan2GP (générateur local)
+
+Le mode `--provider wangp` s'utilise avec [WanGP](https://github.com/deepbeepmeep/WanGP) (anciennement Wan2GP), un générateur vidéo qui tourne sur votre GPU.
+
+- Dépôt officiel : https://github.com/deepbeepmeep/WanGP
+- Installation et modèles : suivez le README de WanGP. Les poids des modèles sont téléchargés par WanGP et ne sont **pas** versionnés ici.
+- Ce dépôt ne contient aucun code de WanGP et n'utilise pas de sous-module Git : il suffit de pointer `--wangp-dir` vers le dossier de sortie de WanGP.
+- Licence : vérifiez la licence du dépôt WanGP avant toute utilisation ou redistribution (GitHub ne la détecte pas automatiquement).
+
 ## Structure
 
 ```
