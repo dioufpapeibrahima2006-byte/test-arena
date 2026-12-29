@@ -1,0 +1,4 @@
+# Un prompt par ligne. Les lignes vides et commençant par # sont ignorées.
+A calm sunrise over the Dakar coastline, waves gently breaking on the sand
+A busy morning market in Pikine, vendors arranging colorful fabrics
+A slow drone shot over the Gorée island harbor at golden hour
