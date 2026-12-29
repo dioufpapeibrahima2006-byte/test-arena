@@ -62,20 +62,38 @@ Le client est générique. Adaptez les chemins et les noms de champs à votre fo
 
 Si votre fournisseur utilise d'autres noms de champs, modifiez les méthodes `submit` et `wait_for_video` de `VideoApiClient` dans `main.py`.
 
+### Mode WanGP (`--provider wangp`)
+
+Ce mode ne fait aucun appel réseau et n'utilise pas `API_KEY`. WanGP génère ses clips localement ; le script attend les fichiers `.mp4` dans un dossier, puis les assemble en 1080p.
+
+- Configurez WanGP pour écrire ses sorties dans un dossier dédié, puis indiquez-le avec `--wangp-dir` ou la variable `WANGP_OUTPUT_DIR`.
+- Produisez **un clip par prompt**, dans l'ordre de la liste. Les clips sont ordonnés par date de création.
+- Le script attend que `N` clips (`N` = nombre de prompts) soient présents et que leur taille soit stable sur deux relevés, ce qui évite de lire un fichier en cours d'écriture.
+- `POLL_INTERVAL` règle la fréquence de scrutation. `POLL_TIMEOUT` est ici une **durée totale** d'attente, et non par clip.
+- Les fichiers source ne sont ni déplacés ni modifiés.
+
+```bash
+export WANGP_OUTPUT_DIR="$HOME/wangp/outputs"
+python main.py --provider wangp --prompts prompts.txt
+```
+
 ## Utilisation
 
 ```bash
-python main.py                                  # lit prompts.txt
+python main.py                                  # API, lit prompts.txt
 python main.py --prompts mes_prompts.txt \
                --output output/video.mp4 \
                --downloads downloads
+python main.py --provider wangp --wangp-dir ~/wangp/outputs   # clips WanGP locaux
 ```
 
 Options :
 
+- `--provider` : `api` (défaut) ou `wangp`
 - `--prompts` : fichier de prompts (défaut `prompts.txt`)
 - `--output` : vidéo finale (défaut `output/final_1080p.mp4`)
-- `--downloads` : dossier des clips bruts (défaut `downloads/`)
+- `--downloads` : dossier des clips bruts, mode `api` (défaut `downloads/`)
+- `--wangp-dir` : dossier de sortie WanGP, mode `wangp` (défaut : `WANGP_OUTPUT_DIR`)
 
 Format du fichier de prompts : un prompt par ligne. Les lignes vides et celles commençant par `#` sont ignorées.
 
@@ -97,4 +115,4 @@ Code de sortie : `0` en cas de succès, `1` en cas d'erreur de configuration, de
 
 - Les appels sont séquentiels : la génération de N clips prend environ N × temps de rendu.
 - Les clips sont re-encodés lors de l'assemblage, ce qui peut prendre du temps sur de longues listes.
-- Le script suppose que l'API renvoie une vidéo directement téléchargeable (URL HTTP(S) sans authentification supplémentaire).
+- En mode `api`, le script suppose que l'API renvoie une vidéo directement téléchargeable (URL HTTP(S) sans authentification supplémentaire).
