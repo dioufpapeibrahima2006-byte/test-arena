@@ -4,3 +4,6 @@
 [submodule "third_party/gsap-skills"]
 	path = third_party/gsap-skills
 	url = https://github.com/greensock/gsap-skills.git
+[submodule "third_party/LibreChat"]
+	path = third_party/LibreChat
+	url = https://github.com/LibreChat-AI/LibreChat.git

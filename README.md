@@ -245,3 +245,9 @@ Ces skills guident l'écriture du code d'animation ; ils n'ajoutent pas de capac
 - `i2v` : image vers vidéo, avec `THUDM/CogVideoX-5b-I2V`. C'est le mode pour animer une photo existante.
 
 Les prompts doivent être en anglais. Le script refuse de tourner sans GPU CUDA.
+
+## LibreChat (sous-module, interface de chat multi-modèles)
+
+Le dépôt officiel [LibreChat-AI/LibreChat](https://github.com/LibreChat-AI/LibreChat) (MIT) est intégré dans `third_party/LibreChat`, épinglé sur `1587bdc6`.
+
+C'est une interface de chat auto-hébergée qui se connecte aux API de plusieurs fournisseurs, avec vos propres clés. Elle ne fournit pas de modèle vidéo : la génération vidéo n'y est pas intégrée. Pour générer des vidéos, il faut passer par les outils déjà décrits (WanGP, CogVideoX) ou par une API vidéo fournie par vous.
