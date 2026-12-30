@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    :root { --ink:#f5f7ff; --muted:#9aa6c7; --a:#7c5cff; --b:#22d3ee; --c:#f472b6; --ground:#05060f; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:1920px; height:1080px; overflow:hidden; background:var(--ground); }
+    #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:var(--ground); font-family:Inter, sans-serif; color:var(--ink); }
+    .scene { position:absolute; left:0; top:0; width:1920px; height:1080px; }
+    .orb { position:absolute; border-radius:50%; filter:blur(90px); opacity:.55; }
+    .o1 { width:900px; height:900px; left:-200px; top:-250px; background:var(--a); }
+    .o2 { width:800px; height:800px; right:-250px; bottom:-300px; background:var(--b); }
+    .o3 { width:600px; height:600px; left:700px; top:500px; background:var(--c); opacity:.3; }
+    .eyebrow { font-family:'Space Mono', monospace; font-size:26px; letter-spacing:.25em; text-transform:uppercase; color:var(--b); }
+    .h1 { font-family:Outfit, sans-serif; font-weight:800; font-size:150px; line-height:1; letter-spacing:-.03em; }
+    .grad { background:linear-gradient(100deg,var(--a),var(--b) 55%,var(--c)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .card { position:absolute; width:800px; height:600px; top:240px; border-radius:36px; padding:70px;
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); }
+    .card h2 { font-family:Outfit, sans-serif; font-weight:700; font-size:88px; letter-spacing:-.02em; }
+    .card p { font-size:34px; line-height:1.45; color:var(--muted); margin-top:28px; }
+    .card li { font-size:34px; line-height:1.5; margin-top:22px; list-style:none; color:var(--ink); }
+    .card li::before { content:"✓  "; color:var(--b); font-weight:700; }
+    .tag { position:absolute; top:70px; left:160px; font-family:'Space Mono', monospace; font-size:24px; color:var(--b); letter-spacing:.2em; text-transform:uppercase; }
+    .node { position:absolute; top:430px; width:330px; height:220px; border-radius:28px; display:flex; flex-direction:column; justify-content:center; align-items:center;
+            background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15); }
+    .node b { font-family:Outfit, sans-serif; font-size:50px; font-weight:700; }
+    .node span { font-size:26px; color:var(--muted); margin-top:10px; }
+    .arrow { position:absolute; top:520px; height:6px; width:120px; background:linear-gradient(90deg,var(--a),var(--b)); border-radius:3px; }
+    .sub { position:absolute; left:0; right:0; top:760px; text-align:center; font-size:36px; color:var(--muted); }
+    .endline { font-family:'Space Mono', monospace; font-size:30px; color:var(--b); letter-spacing:.08em; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="24" data-width="1920" data-height="1080">
+    <!-- 1. Titre -->
+    <div id="s1" class="clip scene" data-start="0" data-duration="5" data-track-index="0">
+      <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+      <div style="position:absolute; left:160px; top:330px;">
+        <div id="eb1" class="eyebrow">Deux dépôts · une chaîne vidéo</div>
+        <div id="h1a" class="h1" style="margin-top:36px;">Écrire.</div>
+        <div id="h1b" class="h1 grad">Composer. Piloter.</div>
+      </div>
+    </div>
+
+    <!-- 2. HyperFrames -->
+    <div id="s2" class="clip scene" data-start="5" data-duration="6" data-track-index="0">
+      <div class="orb o2"></div>
+      <div class="tag">01 · HyperFrames</div>
+      <div id="c2" class="card" style="left:160px;">
+        <h2>HTML → MP4</h2>
+        <p>Une composition HTML et GSAP, rendue image par image.</p>
+        <ul><li>Rendu 1920×1080 · 30 fps</li><li>Sous-titres et fondus</li><li>Vérifié : clips, audio, images</li></ul>
+      </div>
+      <div class="card" style="left:960px;" id="stat2">
+        <h2 class="grad">Vidéo longue</h2>
+        <p>Chaque plan est un clip, enchaîné dans le temps.</p>
+        <ul><li>Plans WanGP ou API</li><li>Montage automatisé</li><li>Sortie unique, prête à publier</li></ul>
+      </div>
+    </div>
+
+    <!-- 3. MCP for Blender -->
+    <div id="s3" class="clip scene" data-start="11" data-duration="6" data-track-index="0">
+      <div class="orb o1" style="left:1100px; top:-200px;"></div>
+      <div class="tag">02 · MCP for Blender</div>
+      <div id="c3" class="card" style="left:160px;">
+        <h2>Blender piloté</h2>
+        <p>Un pont Python envoie du code bpy à Blender.</p>
+        <ul><li>Client stdlib, sans code GPL copié</li><li>Erreurs et traceback lisibles</li><li>Scène d'exemple 1080p</li></ul>
+      </div>
+      <div class="card" style="left:960px;" id="stat3">
+        <h2>À valider</h2>
+        <p>Le rendu Blender n'a pas encore tourné ici.</p>
+        <ul><li>Protocole testé sur serveur simulé</li><li>Lancer sur votre machine</li><li>Puis le rendu entrera dans la chaîne</li></ul>
+      </div>
+    </div>
+
+    <!-- 4. Flux -->
+    <div id="s4" class="clip scene" data-start="17" data-duration="4" data-track-index="0">
+      <div class="orb o3"></div>
+      <div id="n1" class="node" style="left:200px;"><b>Plans</b><span>WanGP · API</span></div>
+      <div id="ar1" class="arrow" style="left:560px;"></div>
+      <div id="n2" class="node" style="left:720px;"><b>Montage</b><span>HyperFrames</span></div>
+      <div id="ar2" class="arrow" style="left:1080px;"></div>
+      <div id="n3" class="node" style="left:1240px;"><b>Vidéo</b><span>1920×1080 · MP4</span></div>
+      <div id="sub4" class="sub">Blender ajoute des plans 3D à la même chaîne.</div>
+    </div>
+
+    <!-- 5. Fin -->
+    <div id="s5" class="clip scene" data-start="21" data-duration="3" data-track-index="0">
+      <div class="orb o1"></div><div class="orb o2"></div>
+      <div style="position:absolute; left:0; right:0; top:360px; text-align:center;">
+        <div id="end1" class="h1 grad" style="font-size:130px;">Prêt à composer.</div>
+        <div id="end2" class="endline" style="margin-top:50px;">PR #4 · arena/fb44b6fa-test-arena</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Scène 1
+    tl.fromTo("#eb1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.2);
+    tl.fromTo("#h1a", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 0.5);
+    tl.fromTo("#h1b", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.0);
+    tl.to("#s1 .o1", { x: 120, y: 60, duration: 5, ease: "none" }, 0);
+    tl.to("#s1", { opacity: 0, duration: 0.5, ease: "none" }, 4.5);
+    // Scène 2
+    tl.fromTo("#c2", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" }, 5.3);
+    tl.fromTo("#c2 li", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.25 }, 6.0);
+    tl.fromTo("#stat2", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" }, 6.8);
+    tl.to("#stat2", { opacity: 0, duration: 0.3, ease: "none" }, 10.4);
+    tl.to("#s2", { opacity: 0, duration: 0.5, ease: "none" }, 10.5);
+    // Scène 3
+    tl.fromTo("#c3", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" }, 11.3);
+    tl.fromTo("#c3 li", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.25 }, 12.0);
+    tl.fromTo("#stat3", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" }, 12.8);
+    tl.to("#stat3", { opacity: 0, duration: 0.3, ease: "none" }, 16.4);
+    tl.to("#s3", { opacity: 0, duration: 0.5, ease: "none" }, 16.5);
+    // Scène 4
+    tl.fromTo("#n1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 17.2);
+    tl.fromTo("#n2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 17.6);
+    tl.fromTo("#n3", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 18.0);
+    tl.fromTo("#ar1", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 18.0);
+    tl.fromTo("#ar2", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 18.4);
+    tl.fromTo("#sub4", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "none" }, 18.8);
+    tl.to("#s4", { opacity: 0, duration: 0.5, ease: "none" }, 20.5);
+    // Scène 5
+    tl.fromTo("#end1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 21.3);
+    tl.fromTo("#end2", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "none" }, 22.0);
+    tl.to("#s5", { opacity: 0, duration: 0.6, ease: "none" }, 23.4);
+
+    window.__timelines["main"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>
