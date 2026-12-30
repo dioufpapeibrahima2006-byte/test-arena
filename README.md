@@ -131,6 +131,40 @@ La composition est écrite dans `output/hf_project/` (ignorée par Git) et peut 
 - HyperFrames avertit si les images clés sont espacées (« sparse keyframes ») ; cela ralentit seulement l'aperçu, pas le rendu. Pour les clips de l'API, re-encodez-les si l'aperçu est lent : `ffmpeg -i in.mp4 -c:v libx264 -r 30 -g 30 -keyint_min 30 -movflags +faststart -c:a copy out.mp4`.
 - Le rendu capture les images une à une : le temps augmente avec la durée et la résolution du contenu.
 
+## Blender via MCP for Blender (`blender/`)
+
+Ce dossier permet de piloter Blender depuis le dépôt, avec l'addon [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) (GPL-3.0, projet tiers, non affilié à la Blender Foundation).
+
+- `blender/blender_bridge.py` : client minimal (bibliothèque standard uniquement). Il envoie du code Python à l'addon sur `127.0.0.1:9876`. Ce dépôt **ne copie aucun code de l'addon** : il parle seulement à son protocole.
+- `blender/build_scene.py` : exemple, une sphère animée sur un sol, rendue en 1920×1080 (séquence PNG, 30 fps).
+
+### Installation
+
+1. Installez Blender 3.0 ou plus récent.
+2. Installez l'addon : `uvx mcp-for-blender install-addon`, puis dans Blender **Edit → Preferences → Add-ons** activez **Interface: MCP for Blender**.
+3. Dans Blender, appuyez sur `N` dans la vue 3D, ouvrez l'onglet **MCP for Blender** et cliquez sur **Start MCP Server**.
+
+### Utilisation
+
+```bash
+python blender/blender_bridge.py --ping                 # vérifie la connexion
+python blender/blender_bridge.py --scene-info           # résumé de la scène
+python blender/blender_bridge.py --run blender/build_scene.py
+ffmpeg -framerate 30 -i ~/blender_frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p out.mp4
+```
+
+Variables : `BLENDER_HOST` (défaut `127.0.0.1`) et `BLENDER_PORT` (défaut `9876`).
+
+### Sécurité
+
+- L'addon **exécute le code Python reçu** dans Blender. Ne lancez que des scripts que vous avez relus.
+- Le serveur écoute en local. Ne l'exposez pas sur un réseau.
+- Certaines fonctions de l'addon appellent des services tiers avec vos propres clés. Ce dépôt ne les utilise pas.
+
+### Statut des tests
+
+Le client a été testé contre un serveur simulé qui reproduit le protocole de l'addon (ping, exécution, erreurs). **Blender lui-même n'a pas été lancé** dans l'environnement de test : le module `bpy` ne se charge pas faute de bibliothèques système. Le script `build_scene.py` reste donc à valider sur une vraie installation.
+
 ## Wan2GP (générateur local)
 
 Le mode `--provider wangp` s'utilise avec [WanGP](https://github.com/deepbeepmeep/WanGP) (anciennement Wan2GP), un générateur vidéo qui tourne sur votre GPU.
