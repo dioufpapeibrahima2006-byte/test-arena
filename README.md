@@ -236,3 +236,12 @@ Le dépôt officiel [greensock/gsap-skills](https://github.com/greensock/gsap-sk
 Il contient des guides pour les agents qui écrivent du GSAP : `gsap-core` (tweens, easing), `gsap-timeline` (séquencement, labels, paramètre de position), `gsap-scrolltrigger`, `gsap-utils`, `gsap-performance`, `gsap-plugins`, `gsap-react` et `gsap-frameworks`. Les fichiers sont dans `third_party/gsap-skills/skills/*/SKILL.md`.
 
 Ces skills guident l'écriture du code d'animation ; ils n'ajoutent pas de capacité de rendu vidéo ni de génération d'images.
+
+## CogVideoX (génération locale, GPU NVIDIA)
+
+`tools/cogvideox/generate.py` lance CogVideoX via diffusers, sur une machine avec GPU NVIDIA et accès à Hugging Face :
+
+- `t2v` : texte vers vidéo, avec `THUDM/CogVideoX-2b` (le plus léger). Pas d'image d'entrée.
+- `i2v` : image vers vidéo, avec `THUDM/CogVideoX-5b-I2V`. C'est le mode pour animer une photo existante.
+
+Les prompts doivent être en anglais. Le script refuse de tourner sans GPU CUDA.
