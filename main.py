@@ -252,11 +252,24 @@ def assemble_1080p(ffmpeg: str, clips: list[Path], output: Path) -> Path:
 # --------------------------------------------------------------------------- #
 # Orchestration
 # --------------------------------------------------------------------------- #
-def run(prompts: list[str], output: Path, downloads_dir: Path, cfg: dict) -> Path:
+def finalize(pairs: list[tuple[Path, str]], output: Path, cfg: dict, assembler: str) -> Path:
+    """Assemble les clips (chemin, sous-titre) avec ffmpeg ou HyperFrames."""
+    if assembler == "hyperframes":
+        from hyperframes_assembler import HyperFramesError, assemble as hf_assemble
+
+        try:
+            return hf_assemble(pairs, output, output.parent / "hf_project")
+        except HyperFramesError as exc:
+            raise ConfigError(str(exc)) from exc
     ffmpeg = check_ffmpeg(cfg["ffmpeg_bin"])
+    return assemble_1080p(ffmpeg, [clip for clip, _ in pairs], output)
+
+
+def run(prompts: list[str], output: Path, downloads_dir: Path, cfg: dict,
+        assembler: str = "ffmpeg") -> Path:
     client = VideoApiClient(cfg)
 
-    clips: list[Path] = []
+    pairs: list[tuple[Path, str]] = []
     for idx, prompt in enumerate(prompts, start=1):
         LOG.info("[%d/%d] Soumission : %s", idx, len(prompts), prompt)
         try:
@@ -264,28 +277,28 @@ def run(prompts: list[str], output: Path, downloads_dir: Path, cfg: dict) -> Pat
             video_url = client.wait_for_video(job_id)
             clip_path = download(video_url, downloads_dir / f"clip_{idx:03d}.mp4")
             LOG.info("Clip téléchargé : %s", clip_path)
-            clips.append(clip_path)
+            pairs.append((clip_path, prompt))
         except GenerationError as exc:
             LOG.error("Prompt %d ignoré : %s", idx, exc)
 
-    if not clips:
+    if not pairs:
         raise GenerationError("Aucun clip généré : rien à assembler.")
 
-    return assemble_1080p(ffmpeg, clips, output)
+    return finalize(pairs, output, cfg, assembler)
 
 
-def run_wangp(prompts: list[str], output: Path, wangp_dir: Path, cfg: dict) -> Path:
+def run_wangp(prompts: list[str], output: Path, wangp_dir: Path, cfg: dict,
+              assembler: str = "ffmpeg") -> Path:
     """
     Mode WanGP : WanGP écrit ses clips .mp4 dans `wangp_dir` (un par prompt,
     dans l'ordre de la liste). Le script attend ces fichiers, puis les assemble.
     Les fichiers source ne sont ni déplacés ni modifiés.
     """
-    ffmpeg = check_ffmpeg(cfg["ffmpeg_bin"])
     LOG.info("Mode WanGP : attente de %d clip(s) dans %s", len(prompts), wangp_dir)
     clips = wait_for_wangp_clips(
         wangp_dir, len(prompts), cfg["poll_interval"], cfg["poll_timeout"]
     )
-    return assemble_1080p(ffmpeg, clips, output)
+    return finalize(list(zip(clips, prompts)), output, cfg, assembler)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -299,6 +312,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="Fichier vidéo final (défaut : output/final_1080p.mp4)")
     p.add_argument("--downloads", type=Path, default=Path("downloads"),
                    help="Dossier des clips téléchargés, mode api (défaut : downloads)")
+    p.add_argument("--assembler", choices=["ffmpeg", "hyperframes"], default="ffmpeg",
+                   help="ffmpeg : concaténation simple (défaut). hyperframes : composition "
+                        "HTML avec sous-titres et fondus, rendue par HyperFrames.")
     p.add_argument("--wangp-dir", type=Path, default=None,
                    help="Dossier de sortie WanGP, mode wangp "
                         "(défaut : variable WANGP_OUTPUT_DIR)")
@@ -317,9 +333,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise ConfigError(
                     "Mode wangp : indiquez --wangp-dir ou définissez WANGP_OUTPUT_DIR."
                 )
-            final = run_wangp(prompts, args.output, wangp_dir, cfg)
+            final = run_wangp(prompts, args.output, wangp_dir, cfg, args.assembler)
         else:
-            final = run(prompts, args.output, args.downloads, cfg)
+            final = run(prompts, args.output, args.downloads, cfg, args.assembler)
     except (ConfigError, GenerationError) as exc:
         LOG.error("%s", exc)
         return 1

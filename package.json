@@ -1,0 +1,10 @@
+{
+  "name": "test-arena-video",
+  "private": true,
+  "description": "Dépendances Node pour l'assemblage vidéo HyperFrames (voir hyperframes_assembler.py)",
+  "engines": { "node": ">=22.19.0" },
+  "dependencies": {
+    "gsap": "3.15.0",
+    "hyperframes": "0.10.81"
+  }
+}

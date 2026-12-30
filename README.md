@@ -99,6 +99,38 @@ Format du fichier de prompts : un prompt par ligne. Les lignes vides et celles c
 
 Code de sortie : `0` en cas de succès, `1` en cas d'erreur de configuration, de génération ou de ffmpeg.
 
+## Vidéos longues avec HyperFrames (`--assembler hyperframes`)
+
+Par défaut, les clips sont concaténés avec ffmpeg. Avec `--assembler hyperframes`, le script génère une **composition HTML** (un `<video>` par clip, enchaînés dans le temps, fondus au noir, sous-titre reprenant le prompt) puis la rend en MP4 1920×1080 à 30 fps avec [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0).
+
+HyperFrames n'invente pas de séquences réalistes : il **compose** des clips. Le réalisme vient du générateur (API ou WanGP) ou de vos propres rushes. Pour une vidéo longue, fournissez plus de prompts ou de clips ; le temps de rendu est d'environ 1 à 1,5 fois la durée de la vidéo sur une machine à 2 cœurs, sans GPU.
+
+### Installation
+
+```bash
+npm install                         # HyperFrames 0.10.81 et GSAP 3.15.0 (Node.js 22.19+)
+npx hyperframes doctor              # vérifie FFmpeg, FFprobe et Chrome
+```
+
+- **FFmpeg et FFprobe** doivent être dans le `PATH` (`sudo apt install ffmpeg`, `brew install ffmpeg`).
+- **Chrome** : HyperFrames télécharge `chrome-headless-shell` au premier rendu. Si le téléchargement est bloqué, installez Chrome et indiquez-le avec `HYPERFRAMES_BROWSER_PATH=/chemin/vers/chrome`.
+- Version HyperFrames : `package.json` épingle `0.10.81`, la dernière version publiée sur npm. Le dépôt HyperFrames est en `0.10.82`, non publiée sur npm au moment de ce choix.
+
+### Utilisation
+
+```bash
+python main.py --provider wangp --wangp-dir ~/wangp/outputs --assembler hyperframes
+python main.py --assembler hyperframes          # mode api
+```
+
+La composition est écrite dans `output/hf_project/` (ignorée par Git) et peut être ouverte avec `npx hyperframes preview output/hf_project` pour vérifier les sous-titres avant le rendu.
+
+### Limites observées
+
+- Les clips doivent avoir une durée lisible (ffprobe). Un clip sans piste audio est rendu muet.
+- HyperFrames avertit si les images clés sont espacées (« sparse keyframes ») ; cela ralentit seulement l'aperçu, pas le rendu. Pour les clips de l'API, re-encodez-les si l'aperçu est lent : `ffmpeg -i in.mp4 -c:v libx264 -r 30 -g 30 -keyint_min 30 -movflags +faststart -c:a copy out.mp4`.
+- Le rendu capture les images une à une : le temps augmente avec la durée et la résolution du contenu.
+
 ## Wan2GP (générateur local)
 
 Le mode `--provider wangp` s'utilise avec [WanGP](https://github.com/deepbeepmeep/WanGP) (anciennement Wan2GP), un générateur vidéo qui tourne sur votre GPU.
@@ -124,4 +156,5 @@ Le mode `--provider wangp` s'utilise avec [WanGP](https://github.com/deepbeepmee
 
 - Les appels sont séquentiels : la génération de N clips prend environ N × temps de rendu.
 - Les clips sont re-encodés lors de l'assemblage, ce qui peut prendre du temps sur de longues listes.
+- Le sous-titrage n'utilise que le prompt ; pour une narration ou des titres personnalisés, il faudra un fichier de scénario (non implémenté).
 - En mode `api`, le script suppose que l'API renvoie une vidéo directement téléchargeable (URL HTTP(S) sans authentification supplémentaire).

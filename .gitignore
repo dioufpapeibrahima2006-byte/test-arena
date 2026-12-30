@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 downloads/
 output/
+node_modules/
