@@ -228,3 +228,11 @@ Limites :
 - Les poids des modèles sont téléchargés depuis Hugging Face, qui n'est pas accessible depuis le sandbox de développement.
 - Licence : WanGP Community License 2.0 (`third_party/WanGP/LICENSE.txt`). Usage et sorties libres ; revente du logiciel, marque blanche ou accès payant soumis à licence commerciale.
 - Le fichier `decord` (wheel GitHub Linux) et d'autres dépendances téléchargées depuis GitHub peuvent échouer selon le réseau ; le téléchargement depuis PyPI reste la voie principale.
+
+## GSAP skills (sous-module, bonnes pratiques d'animation)
+
+Le dépôt officiel [greensock/gsap-skills](https://github.com/greensock/gsap-skills) (MIT) est intégré dans `third_party/gsap-skills`, épinglé sur le commit `aed9cfd`.
+
+Il contient des guides pour les agents qui écrivent du GSAP : `gsap-core` (tweens, easing), `gsap-timeline` (séquencement, labels, paramètre de position), `gsap-scrolltrigger`, `gsap-utils`, `gsap-performance`, `gsap-plugins`, `gsap-react` et `gsap-frameworks`. Les fichiers sont dans `third_party/gsap-skills/skills/*/SKILL.md`.
+
+Ces skills guident l'écriture du code d'animation ; ils n'ajoutent pas de capacité de rendu vidéo ni de génération d'images.

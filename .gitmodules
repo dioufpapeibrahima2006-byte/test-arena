@@ -1,3 +1,6 @@
 [submodule "third_party/WanGP"]
 	path = third_party/WanGP
 	url = https://github.com/deepbeepmeep/WanGP.git
+[submodule "third_party/gsap-skills"]
+	path = third_party/gsap-skills
+	url = https://github.com/greensock/gsap-skills.git
