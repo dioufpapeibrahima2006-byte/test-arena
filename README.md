@@ -205,3 +205,25 @@ Le mode `--provider wangp` s'utilise avec [WanGP](https://github.com/deepbeepmee
 - Les clips sont re-encodés lors de l'assemblage, ce qui peut prendre du temps sur de longues listes.
 - Le sous-titrage n'utilise que le prompt ; pour une narration ou des titres personnalisés, il faudra un fichier de scénario (non implémenté).
 - En mode `api`, le script suppose que l'API renvoie une vidéo directement téléchargeable (URL HTTP(S) sans authentification supplémentaire).
+
+## WanGP (sous-module, outils vidéo IA)
+
+Le projet [deepbeepmeep/WanGP](https://github.com/deepbeepmeep/WanGP) est intégré comme sous-module dans `third_party/WanGP`, épinglé sur le commit `2f8de1aa`.
+
+Initialisation après un clonage :
+
+```bash
+git submodule update --init --recursive
+cd third_party/WanGP && pip install -r requirements.txt
+```
+
+Usage :
+
+- Serveur MCP : `python third_party/WanGP/wgp.py --mcp --config <dossier config> --output-dir <dossier sortie>`
+- API Python : `from shared.api import init` (voir `third_party/WanGP/wangp-agent/SKILL.md`)
+
+Limites :
+
+- WanGP exige un GPU NVIDIA. Sans GPU, seule l'installation ou l'exploration des modèles est possible.
+- Licence : WanGP Community License 2.0 (`third_party/WanGP/LICENSE.txt`). Usage et sorties libres ; revente du logiciel, marque blanche ou accès payant soumis à licence commerciale.
+- Le fichier `decord` (wheel GitHub Linux) et d'autres dépendances téléchargées depuis GitHub peuvent échouer selon le réseau ; le téléchargement depuis PyPI reste la voie principale.
