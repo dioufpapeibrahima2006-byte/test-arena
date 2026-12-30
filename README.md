@@ -224,6 +224,7 @@ Usage :
 
 Limites :
 
-- WanGP exige un GPU NVIDIA. Sans GPU, seule l'installation ou l'exploration des modèles est possible.
+- WanGP exige un GPU NVIDIA : `wgp.py` appelle `torch.cuda.get_device_capability()` au chargement, donc l'API et le serveur MCP ne démarrent pas sans GPU.
+- Les poids des modèles sont téléchargés depuis Hugging Face, qui n'est pas accessible depuis le sandbox de développement.
 - Licence : WanGP Community License 2.0 (`third_party/WanGP/LICENSE.txt`). Usage et sorties libres ; revente du logiciel, marque blanche ou accès payant soumis à licence commerciale.
 - Le fichier `decord` (wheel GitHub Linux) et d'autres dépendances téléchargées depuis GitHub peuvent échouer selon le réseau ; le téléchargement depuis PyPI reste la voie principale.
