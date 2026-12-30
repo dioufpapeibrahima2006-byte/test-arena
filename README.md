@@ -136,7 +136,8 @@ La composition est écrite dans `output/hf_project/` (ignorée par Git) et peut 
 Ce dossier permet de piloter Blender depuis le dépôt, avec l'addon [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) (GPL-3.0, projet tiers, non affilié à la Blender Foundation).
 
 - `blender/blender_bridge.py` : client minimal (bibliothèque standard uniquement). Il envoie du code Python à l'addon sur `127.0.0.1:9876`. Ce dépôt **ne copie aucun code de l'addon** : il parle seulement à son protocole.
-- `blender/build_scene.py` : exemple, une sphère animée sur un sol, rendue en 1920×1080 (séquence PNG, 30 fps).
+- `blender/build_scene.py` : exemple, une sphère métallique animée sur un sol, rendue en 1920×1080 (séquence PNG, 30 fps).
+- `blender/run_headless.py` : exécute un script avec le module `bpy`, sans interface.
 
 ### Installation
 
@@ -161,9 +162,21 @@ Variables : `BLENDER_HOST` (défaut `127.0.0.1`) et `BLENDER_PORT` (défaut `987
 - Le serveur écoute en local. Ne l'exposez pas sur un réseau.
 - Certaines fonctions de l'addon appellent des services tiers avec vos propres clés. Ce dépôt ne les utilise pas.
 
+### Rendu sans interface (module `bpy`)
+
+Sans ouvrir Blender, `blender/run_headless.py` exécute un script avec le module `bpy` (Blender 4.5 LTS, `pip install bpy==4.5.4`) :
+
+```bash
+python blender/run_headless.py blender/build_scene.py
+```
+
+Sous Linux, `bpy` a besoin de libGL et des bibliothèques X11 (libXrender, libXi, libxkbcommon, etc.), à installer avec votre gestionnaire de paquets. Le module ne lance pas la boucle d'événements de Blender : l'addon MCP ne tourne donc pas dans ce mode, seul le script est exécuté.
+
 ### Statut des tests
 
-Le client a été testé contre un serveur simulé qui reproduit le protocole de l'addon (ping, exécution, erreurs). **Blender lui-même n'a pas été lancé** dans l'environnement de test : le module `bpy` ne se charge pas faute de bibliothèques système. Le script `build_scene.py` reste donc à valider sur une vraie installation.
+- Le pont `blender_bridge.py` est testé contre un serveur simulé qui suit le protocole de l'addon.
+- `build_scene.py` a été rendu avec `bpy` 4.5.4 (Cycles, CPU) : 48 images 1920×1080, environ 26 minutes sur 2 cœurs. Le MP4 de démonstration est dans `showcase/blender/blender_scene_1080p.mp4`.
+- L'addon MCP lui-même n'a pas été testé dans une vraie fenêtre Blender.
 
 ## Wan2GP (générateur local)
 
