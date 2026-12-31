@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:1920px; height:1080px; overflow:hidden; background:#05060f; }
+    #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:#05060f; color:#f5f7ff; font-family:Inter, sans-serif; }
+    .abs { position:absolute; }
+    .eyebrow { left:0; right:0; top:330px; text-align:center; font-size:30px; letter-spacing:.3em; text-transform:uppercase; color:#22d3ee; }
+    .title { left:0; right:0; top:400px; text-align:center; font-size:140px; font-weight:800; letter-spacing:-.03em; }
+    .sub { left:0; right:0; top:600px; text-align:center; font-size:40px; color:#9aa6c7; }
+    .bar { left:460px; top:760px; width:1000px; height:14px; border-radius:7px; background:linear-gradient(90deg,#7c5cff,#22d3ee,#f472b6); transform-origin:0% 50%; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+    <div id="eyebrow" class="abs eyebrow" style="opacity:0">Test de rendu</div>
+    <div id="title" class="abs title" style="opacity:0">Vidéo de test HyperFrames</div>
+    <div id="sub" class="abs sub" style="opacity:0">Pipeline vidéo utilisé pour les futures demandes IA</div>
+    <div id="bar" class="abs bar" style="transform:scaleX(0)"></div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#eyebrow", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+    tl.fromTo("#title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 0.6);
+    tl.fromTo("#sub", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "none" }, 1.4);
+    tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 2.5, ease: "power2.inOut" }, 1.0);
+    tl.to("#root", { opacity: 0, duration: 0.6, ease: "none" }, 4.6);
+    window.__timelines["main"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

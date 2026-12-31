@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <script src="assets/gsap.min.js"></script>
+  <script src="assets/MotionPathPlugin.min.js"></script>
+  <script src="assets/DrawSVGPlugin.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:1920px; height:1080px; overflow:hidden; background:#000; }
+    #root { position:relative; width:1920px; height:1080px; overflow:hidden; font-family:Inter, sans-serif; color:#fff; }
+    #scene { position:absolute; left:0; top:0; width:1920px; height:1080px; }
+    .cap { position:absolute; left:160px; right:160px; bottom:90px; text-align:center; font-size:50px; font-weight:600; line-height:1.3;
+           text-shadow:0 2px 14px rgba(0,0,0,.6); background:rgba(0,0,0,.3); padding:20px 34px; border-radius:18px; }
+    .title { position:absolute; left:0; right:0; top:60px; text-align:center; font-size:64px; font-weight:800; text-shadow:0 2px 14px rgba(0,0,0,.5); }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+    <svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2d3a6b"/><stop offset="0.45" stop-color="#ff9e6b"/><stop offset="0.6" stop-color="#ffd9a8"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#sky)"/>
+      <circle id="sun" cx="0" cy="0" r="85" fill="#ffe27a" />
+      <path id="sunpath" d="M 200 600 Q 960 -120 1720 600" fill="none" stroke="none"/>
+      <rect x="0" y="560" width="1920" height="90" fill="#2b7fa8"/>
+      <path id="waves" d="" fill="none" stroke="#dff4ff" stroke-width="4" opacity="0.6"/>
+      <rect x="0" y="640" width="1920" height="440" fill="#e8c28a"/>
+      <path id="pirogue" d="M 200 900 Q 320 960 520 920 L 500 890 Q 320 915 220 870 Z" fill="#c0392b"/>
+      <path id="walkpath" d="M 120 760 C 400 720 700 800 1050 740" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="14 14" opacity="0.9"/>
+
+      <!-- Aminata : robe bleue, foulard blanc -->
+      <g id="aminata">
+        <g id="aLegL"><path d="M -4 0 L -6 110" stroke="#3b2a1e" stroke-width="22" stroke-linecap="round"/></g>
+        <g id="aLegR"><path d="M 4 0 L 6 110" stroke="#3b2a1e" stroke-width="22" stroke-linecap="round"/></g>
+        <path d="M -50 -200 L 50 -200 L 70 -60 L 74 0 L -74 0 L -70 -60 Z" fill="#6fa8dc"/>
+        <g id="aArmL"><path d="M -44 -180 L -62 -100" stroke="#8d5524" stroke-width="18" stroke-linecap="round"/></g>
+        <g id="aArmR"><path d="M 44 -180 L 62 -100" stroke="#8d5524" stroke-width="18" stroke-linecap="round"/></g>
+        <circle cx="0" cy="-236" r="34" fill="#8d5524"/>
+        <path d="M -40 -244 Q 0 -300 40 -244 Q 52 -210 40 -180 L 30 -206 Q 0 -262 -30 -206 L -40 -180 Q -52 -210 -40 -244 Z" fill="#f5f5f0"/>
+      </g>
+
+      <!-- Modou : chemise rayée, chapeau de paille, bâton -->
+      <g id="modou">
+        <g id="mLegL"><path d="M -4 0 L -6 110" stroke="#2c2c2c" stroke-width="24" stroke-linecap="round"/></g>
+        <g id="mLegR"><path d="M 4 0 L 6 110" stroke="#2c2c2c" stroke-width="24" stroke-linecap="round"/></g>
+        <path d="M -56 -210 L 56 -210 L 60 -80 L -60 -80 Z" fill="#7d8a9a" stroke="#4d5866" stroke-width="5"/>
+        <path d="M -56 -180 L 56 -180 M -58 -150 L 58 -150 M -60 -120 L 60 -120" stroke="#4d5866" stroke-width="4"/>
+        <g id="mArmL"><path d="M -50 -200 L -70 -120" stroke="#6b3e1e" stroke-width="20" stroke-linecap="round"/></g>
+        <g id="mArmR"><path d="M 50 -200 L 70 -120" stroke="#6b3e1e" stroke-width="20" stroke-linecap="round"/></g>
+        <circle cx="0" cy="-262" r="36" fill="#6b3e1e"/>
+        <path d="M -70 -282 Q 0 -330 70 -282 Q 0 -300 -70 -282 Z" fill="#d9b679" />
+        <path d="M -40 -280 Q 0 -318 40 -280 L 38 -292 Q 0 -330 -38 -292 Z" fill="#c09a58"/>
+      </g>
+    </svg>
+
+    <div id="t1" class="title" style="opacity:0">Aube sur la plage</div>
+    <div id="c1" class="cap" style="opacity:0">Le soleil se lève sur Pikine.</div>
+    <div id="c2" class="cap" style="opacity:0">Aminata avance vers la mer.</div>
+    <div id="c3" class="cap" style="opacity:0">Modou la salue de la main.</div>
+  </div>
+  <script>
+    const waves = document.getElementById("waves");
+    let d = "M0 600";
+    for (let x = 0; x <= 1920; x += 120) d += ` q60 -16 120 0`;
+    waves.setAttribute("d", d);
+    window.__timelines = window.__timelines || {};
+    gsap.registerPlugin(MotionPathPlugin, DrawSVGPlugin);
+    const tl = gsap.timeline({ paused: true });
+
+    // Positions de départ
+    gsap.set("#aminata", { x: 120, y: 760 });
+    gsap.set("#modou", { x: 1500, y: 760 });
+    gsap.set("#waves", { x: 0, y: 0 });
+    gsap.set("#sun", { x: 200, y: 600 });
+
+    // Soleil : lever sur l'arc
+    tl.fromTo("#sun", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "none" }, 0);
+    tl.to("#sun", { motionPath: { path: "#sunpath", align: "none", autoRotate: false }, duration: 6, ease: "power1.inOut" }, 0);
+
+    // Chemin tracé puis effacé en fondu
+    tl.fromTo("#walkpath", { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", duration: 1.6, ease: "power2.inOut" }, 0.4);
+    tl.to("#walkpath", { opacity: 0, duration: 0.6, ease: "none" }, 9.4);
+
+    // Titre
+    tl.fromTo("#t1", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 0.3);
+    tl.to("#t1", { opacity: 0, duration: 0.6, ease: "none" }, 3.4);
+
+    // Marche : déplacement le long du chemin, balancement des jambes et des bras
+    tl.to("#aminata", { motionPath: { path: "#walkpath", align: "none", autoRotate: false }, duration: 7, ease: "none" }, 2.2);
+    for (let i = 0; i < 14; i++) {
+      const t = 2.2 + i * 0.5;
+      tl.fromTo("#aLegL", { rotation: -22, svgOrigin: "0 0" }, { rotation: 22, duration: 0.5, ease: "sine.inOut" }, t);
+      tl.fromTo("#aLegR", { rotation: 22, svgOrigin: "0 0" }, { rotation: -22, duration: 0.5, ease: "sine.inOut" }, t);
+      tl.fromTo("#aArmL", { rotation: 16, svgOrigin: "-44 -180" }, { rotation: -16, duration: 0.5, ease: "sine.inOut" }, t);
+      tl.fromTo("#aArmR", { rotation: -16, svgOrigin: "44 -180" }, { rotation: 16, duration: 0.5, ease: "sine.inOut" }, t);
+    }
+    tl.to("#aminata", { y: "-=6", duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 27 }, 2.2);
+
+    // Modou : salut de la main
+    tl.to("#mArmR", { rotation: -150, svgOrigin: "50 -200", duration: 0.5, ease: "back.out(2)" }, 10.0);
+    for (let i = 0; i < 4; i++) {
+      tl.to("#mArmR", { rotation: -120, svgOrigin: "50 -200", duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, 10.5 + i * 0.5);
+    }
+    tl.to("#mArmR", { rotation: 0, svgOrigin: "50 -200", duration: 0.6, ease: "power2.inOut" }, 12.6);
+
+    // Légers mouvements de bateau et de vagues
+    tl.to("#waves", { x: -120, duration: 2, ease: "none", repeat: 6 }, 0);
+    tl.fromTo("#pirogue", { opacity: 0 }, { opacity: 1, duration: 1, ease: "none" }, 0.5);
+
+    // Sous-titres
+    tl.fromTo("#c1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.8);
+    tl.to("#c1", { opacity: 0, duration: 0.4, ease: "none" }, 3.4);
+    tl.fromTo("#c2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 4.0);
+    tl.to("#c2", { opacity: 0, duration: 0.4, ease: "none" }, 8.6);
+    tl.fromTo("#c3", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 10.0);
+    tl.to("#c3", { opacity: 0, duration: 0.5, ease: "none" }, 13.6);
+
+    // Fin : fondu global
+    tl.to("#scene", { opacity: 0.0, duration: 0.8, ease: "none" }, 14.2);
+
+    window.__timelines["main"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>
